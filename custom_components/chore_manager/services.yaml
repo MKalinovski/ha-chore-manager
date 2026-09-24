@@ -1,0 +1,106 @@
+complete:
+  name: Complete chore
+  description: >-
+    Mark a catalog chore as done. Identify it by chore_id or by name
+    (case-insensitive). Creates a log entry and resets the chore's next due
+    date. Returns the new log entry id as response data.
+  fields:
+    chore_id:
+      name: Chore ID
+      description: The chore's id. Takes precedence over name.
+      example: 8f14e45fceea167a5a36dedd4bea2543
+      selector:
+        text:
+    name:
+      name: Name
+      description: The chore's name, matched case-insensitively.
+      example: Vacuum living room
+      selector:
+        text:
+    done_by:
+      name: Done by
+      description: Who did it (display name). Optional.
+      example: Alex
+      selector:
+        text:
+    notes:
+      name: Notes
+      description: Free-text notes for the log entry.
+      example: Also moved the couch
+      selector:
+        text:
+    duration_minutes:
+      name: Duration
+      description: How long it took, in minutes. Omit or 0 if not recorded.
+      example: 20
+      selector:
+        number:
+          min: 0
+          max: 1440
+          unit_of_measurement: min
+          mode: box
+
+log_adhoc:
+  name: Log ad-hoc job
+  description: >-
+    Record a one-time job that isn't in the chore catalog. Returns the new log
+    entry id as response data.
+  fields:
+    name:
+      name: Name
+      description: What was done.
+      required: true
+      example: Cleaned the gutters
+      selector:
+        text:
+    room:
+      name: Room
+      description: Where it happened.
+      example: Garden
+      selector:
+        text:
+    done_by:
+      name: Done by
+      description: Who did it (display name). Optional.
+      example: Alex
+      selector:
+        text:
+    notes:
+      name: Notes
+      description: Free-text notes for the log entry.
+      example: Took about an hour
+      selector:
+        text:
+    duration_minutes:
+      name: Duration
+      description: How long it took, in minutes. Omit or 0 if not recorded.
+      example: 60
+      selector:
+        number:
+          min: 0
+          max: 1440
+          unit_of_measurement: min
+          mode: box
+
+snooze:
+  name: Snooze chore
+  description: >-
+    Push a chore's next suggestion out by a number of days (default 1). The
+    chore is skipped by the suggestion engine until then.
+  fields:
+    chore_id:
+      name: Chore ID
+      description: The chore's id.
+      required: true
+      example: 8f14e45fceea167a5a36dedd4bea2543
+      selector:
+        text:
+    days:
+      name: Days
+      description: How many days to snooze for. Defaults to 1.
+      example: 3
+      selector:
+        number:
+          min: 1
+          max: 365
+          mode: box
