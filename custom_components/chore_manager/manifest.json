@@ -2,7 +2,7 @@
   "domain": "chore_manager",
   "name": "Chores Assistant",
   "codeowners": [
-    "@kalinowski-dev"
+    "@MKalinovski"
   ],
   "config_flow": true,
   "dependencies": [
@@ -11,11 +11,11 @@
     "panel_custom",
     "websocket_api"
   ],
-  "documentation": "https://github.com/kalinowski-dev/ha-chore-manager",
+  "documentation": "https://github.com/MKalinovski/ha-chore-manager",
   "integration_type": "service",
   "iot_class": "local_push",
   "requirements": [],
   "single_config_entry": true,
   "version": "0.1.0",
-  "issue_tracker": "https://github.com/kalinowski-dev/ha-chore-manager/issues"
+  "issue_tracker": "https://github.com/MKalinovski/ha-chore-manager/issues"
 }

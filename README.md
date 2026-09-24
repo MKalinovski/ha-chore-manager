@@ -6,7 +6,7 @@ smart **"due today"** suggestion list.
 
 ## Installation (HACS)
 
-1. HACS → ⋮ → **Custom repositories** → add `https://github.com/kalinowski-dev/ha-chore-manager`, type **Integration**.
+1. HACS → ⋮ → **Custom repositories** → add `https://github.com/MKalinovski/ha-chore-manager`, type **Integration**.
 2. Find it in HACS → **Download** → restart Home Assistant.
 3. Settings → Devices & Services → **Add Integration** → search for it.
 
