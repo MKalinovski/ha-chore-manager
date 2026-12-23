@@ -8,6 +8,8 @@ import type { UnsubscribeFunc } from "./ha/types";
 import { CONTRAST_TEXT, PALETTE, colorFor, initial } from "./palette";
 import {
   EMPTY_STATE,
+  dni,
+  plural,
   activeChores,
   choreById,
   formatDate,
@@ -211,7 +213,7 @@ export class ChoreManagerPanel extends HaBaseElement {
     this._dragX = { ...this._dragX, [id]: 0 };
     if (committed) {
       this._call("snooze", { chore_id: id, days: 1 });
-      this._showToast("Snoozed 1 day");
+      this._showToast("Odłożono o 1 dzień");
     }
   }
 
@@ -269,7 +271,7 @@ export class ChoreManagerPanel extends HaBaseElement {
       steps_completed: chore.steps.filter((_, i) => sheet.steps[i]),
     });
     this._sheet = undefined;
-    this._showToast(`Marked “${chore.name}” done`);
+    this._showToast(`Zrobione: „${chore.name}”`);
   }
 
   private _saveAdhoc(): void {
@@ -283,7 +285,7 @@ export class ChoreManagerPanel extends HaBaseElement {
       duration_minutes: duration,
     });
     this._sheet = undefined;
-    this._showToast(`Logged “${name.trim()}”`);
+    this._showToast(`Zapisano „${name.trim()}”`);
   }
 
   private _saveChore(): void {
@@ -301,13 +303,13 @@ export class ChoreManagerPanel extends HaBaseElement {
       steps: sheet.steps.map((s) => s.trim()).filter(Boolean),
     });
     this._sheet = undefined;
-    this._showToast(`Added “${name}”`);
+    this._showToast(`Dodano „${name}”`);
   }
 
   private _deleteChore(id: string): void {
     const chore = choreById(this._state, id);
     this._call("delete_chore", { chore_id: id });
-    if (chore) this._showToast(`Removed “${chore.name}” — history kept`);
+    if (chore) this._showToast(`Usunięto „${chore.name}” — historia zostaje`);
   }
 
   private _cyclePerson(): void {
@@ -321,21 +323,21 @@ export class ChoreManagerPanel extends HaBaseElement {
 
   protected override render(): TemplateResult {
     const tabs: Array<[Tab, string]> = [
-      ["today", "Today"],
-      ["all", "All chores"],
-      ["history", "History"],
-      ["stats", "Stats"],
+      ["today", "Dziś"],
+      ["all", "Wszystkie"],
+      ["history", "Historia"],
+      ["stats", "Statystyki"],
     ];
     const showFab = this._tab === "today" || this._tab === "all";
 
     return html`
       <div class="app-header">
         <ha-menu-button .hass=${this.hass} .narrow=${this.narrow}></ha-menu-button>
-        <div class="title">Chores</div>
+        <div class="title">Obowiązki</div>
         <button
           class="header-btn"
-          title="Manage types & rooms"
-          aria-label="Manage types and rooms"
+          title="Typy i pomieszczenia"
+          aria-label="Zarządzaj typami i pomieszczeniami"
           @click=${this._openSettings}
         >
           ${this._icon(ICON_GEAR, 2)}
@@ -343,7 +345,7 @@ export class ChoreManagerPanel extends HaBaseElement {
         ${this._person
           ? html`<button
               class="avatar"
-              title="Acting as ${this._person} — tap to switch"
+              title="Działasz jako ${this._person} — dotknij, aby zmienić"
               style=${`background:${colorFor(this._person)}`}
               @click=${this._cyclePerson}
             >
@@ -381,7 +383,7 @@ export class ChoreManagerPanel extends HaBaseElement {
       ${showFab
         ? html`<button
             class="fab"
-            title=${this._tab === "today" ? "Log a one-time job" : "Add a chore"}
+            title=${this._tab === "today" ? "Zapisz jednorazową pracę" : "Dodaj obowiązek"}
             @click=${this._tab === "today" ? this._openAdhoc : this._openAdd}
           >
             ${this._icon("M12 5v14M5 12h14", 2.6)}
@@ -413,9 +415,8 @@ export class ChoreManagerPanel extends HaBaseElement {
 
   private _greeting(): string {
     const h = new Date().getHours();
-    if (h < 12) return "Good morning";
-    if (h < 18) return "Good afternoon";
-    return "Good evening";
+    if (h < 18) return "Dzień dobry";
+    return "Dobry wieczór";
   }
 
   private _renderToday(): TemplateResult {
@@ -429,8 +430,8 @@ export class ChoreManagerPanel extends HaBaseElement {
       return html`
         <div class="empty-state">
           <div class="empty-badge">${this._check}</div>
-          <div class="empty-title">All caught up</div>
-          <div class="muted">Nothing due right now.</div>
+          <div class="empty-title">Wszystko zrobione</div>
+          <div class="muted">Na razie nic nie czeka.</div>
         </div>
       `;
 
@@ -438,27 +439,27 @@ export class ChoreManagerPanel extends HaBaseElement {
       <div class="greeting">
         <div class="greeting-title">${this._greeting()}</div>
         <div class="muted">
-          ${due} ${due === 1 ? "chore" : "chores"} due${this._person
-            ? ` · ${this._person} is up`
+          Do zrobienia: ${due}${this._person
+            ? ` · kolej: ${this._person}`
             : ""}
         </div>
       </div>
 
       ${overdue.length
         ? html`
-            ${this._sectionHeader("Overdue", overdue.length, "overdue")}
+            ${this._sectionHeader("Zaległe", overdue.length, "overdue")}
             ${overdue.map((s) => this._renderSwipeRow(s))}
           `
         : nothing}
       ${dueToday.length
         ? html`
-            ${this._sectionHeader("Due today", dueToday.length, "due")}
+            ${this._sectionHeader("Na dziś", dueToday.length, "due")}
             ${dueToday.map((s) => this._renderSwipeRow(s))}
           `
         : nothing}
       ${pinned.length
         ? html`
-            ${this._sectionHeader("Pinned")}
+            ${this._sectionHeader("Przypięte")}
             ${pinned.map(
               (c) => html`
                 <div class="chore-row">
@@ -466,10 +467,10 @@ export class ChoreManagerPanel extends HaBaseElement {
                   <div class="main">
                     <div class="name">${c.name}</div>
                     <div class="sub">
-                      ${c.room ? `${c.room} · ` : ""}manual schedule
+                      ${c.room ? `${c.room} · ` : ""}bez stałego terminu
                     </div>
                   </div>
-                  <button class="done-btn" title="Mark done" @click=${() =>
+                  <button class="done-btn" title="Oznacz jako zrobione" @click=${() =>
                     this._openComplete(c.id)}>
                     ${this._check}
                   </button>
@@ -512,7 +513,7 @@ export class ChoreManagerPanel extends HaBaseElement {
       <div class="swipe">
         <div class="swipe-reveal">
           ${this._icon("M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z")}
-          <span>Snooze 1d</span>
+          <span>Odłóż o 1 dzień</span>
         </div>
         <div
           class="chore-row swipeable"
@@ -534,7 +535,7 @@ export class ChoreManagerPanel extends HaBaseElement {
               </span>
             </div>
           </div>
-          <button class="done-btn" title="Mark done" @click=${() =>
+          <button class="done-btn" title="Oznacz jako zrobione" @click=${() =>
             this._openComplete(s.chore_id)}>
             ${this._check}
           </button>
@@ -571,7 +572,7 @@ export class ChoreManagerPanel extends HaBaseElement {
 
     return html`
       <div class="chips">
-        ${this._chip("All rooms", !this._fRoom, () => (this._fRoom = ""))}
+        ${this._chip("Wszystkie pomieszczenia", !this._fRoom, () => (this._fRoom = ""))}
         ${this._rooms().map((r) =>
           this._chip(r, this._fRoom === r, () =>
             (this._fRoom = this._fRoom === r ? "" : r),
@@ -579,7 +580,7 @@ export class ChoreManagerPanel extends HaBaseElement {
         )}
       </div>
       <div class="chips">
-        ${this._chip("All types", !this._fType, () => (this._fType = ""))}
+        ${this._chip("Wszystkie typy", !this._fType, () => (this._fType = ""))}
         ${this._types().map((t) =>
           this._chip(t, this._fType === t, () =>
             (this._fType = this._fType === t ? "" : t),
@@ -588,12 +589,12 @@ export class ChoreManagerPanel extends HaBaseElement {
       </div>
 
       ${groups.length === 0
-        ? html`<p class="empty">No chores match these filters.</p>`
+        ? html`<p class="empty">Żaden obowiązek nie pasuje do filtrów.</p>`
         : groups.map(
             (g) => html`
               <div class="section">
                 <span class="room-dot" style=${`background:${colorFor(g.room)}`}></span>
-                <span class="section-label plain">${g.room || "No room"}</span>
+                <span class="section-label plain">${g.room || "Bez pomieszczenia"}</span>
                 <span class="section-count muted">${g.chores.length}</span>
               </div>
               ${g.chores.map(
@@ -603,15 +604,15 @@ export class ChoreManagerPanel extends HaBaseElement {
                       <div class="name">${c.name}</div>
                       <div class="sub">
                         ${c.type ? `${c.type} · ` : ""}${c.schedule_kind === "manual"
-                          ? "manual schedule"
-                          : `every ${c.interval_days}d`}${c.snoozed_until
-                          ? ` · snoozed → ${formatDate(c.snoozed_until)}`
+                          ? "bez stałego terminu"
+                          : `co ${dni(c.interval_days)}`}${c.snoozed_until
+                          ? ` · odłożone do ${formatDate(c.snoozed_until)}`
                           : ""}
                       </div>
                     </div>
                     <ha-icon-button
                       .path=${"M19,4H15.5L14.5,3H9.5L8.5,4H5V6H19M6,19A2,2 0 0,0 8,21H16A2,2 0 0,0 18,19V7H6V19Z"}
-                      title="Remove (keeps history)"
+                      title="Usuń (historia zostaje)"
                       @click=${() => this._deleteChore(c.id)}
                     ></ha-icon-button>
                   </div>
@@ -626,9 +627,9 @@ export class ChoreManagerPanel extends HaBaseElement {
 
   private _renderHistory(): TemplateResult {
     const pivots: Array<[Pivot, string]> = [
-      ["chore", "By chore"],
-      ["room", "By room"],
-      ["person", "By person"],
+      ["chore", "Wg obowiązku"],
+      ["room", "Wg pomieszczenia"],
+      ["person", "Wg osoby"],
     ];
     const groups = historyGroups(this._state, this._pivot);
 
@@ -647,7 +648,7 @@ export class ChoreManagerPanel extends HaBaseElement {
       </div>
 
       ${groups.length === 0
-        ? html`<p class="empty">No history yet.</p>`
+        ? html`<p class="empty">Brak historii.</p>`
         : groups.map(
             (g) => html`
               <div class="section">
@@ -677,8 +678,8 @@ export class ChoreManagerPanel extends HaBaseElement {
 
   private _renderStats(): TemplateResult {
     const periods: Array<[keyof typeof PERIOD_DAYS, string]> = [
-      ["week", "This week"],
-      ["month", "This month"],
+      ["week", "Ten tydzień"],
+      ["month", "Ten miesiąc"],
     ];
     const s = stats(this._state, PERIOD_DAYS[this._period], this._people());
     const segments = s.perPerson.filter((p) => p.pct > 0);
@@ -693,16 +694,16 @@ export class ChoreManagerPanel extends HaBaseElement {
       <div class="stat-tiles">
         <div class="tile">
           <div class="stat-value">${s.count}</div>
-          <div class="muted">Completions</div>
+          <div class="muted">Wykonane</div>
         </div>
         <div class="tile">
           <div class="stat-value">${s.minutes}</div>
-          <div class="muted">Minutes spent</div>
+          <div class="muted">Minuty pracy</div>
         </div>
       </div>
 
       <div class="section">
-        <span class="section-label">Balance</span>
+        <span class="section-label">Podział pracy</span>
       </div>
       ${segments.length
         ? html`<div class="balance">
@@ -714,7 +715,7 @@ export class ChoreManagerPanel extends HaBaseElement {
                 ></div>`,
             )}
           </div>`
-        : html`<p class="empty">No completions in this period.</p>`}
+        : html`<p class="empty">Nic nie wykonano w tym okresie.</p>`}
 
       ${s.perPerson.map(
         (p) => html`
@@ -727,7 +728,7 @@ export class ChoreManagerPanel extends HaBaseElement {
             </div>
             <div class="main">
               <div class="name">${p.name}</div>
-              <div class="sub">${p.count} done · ${p.minutes} min</div>
+              <div class="sub">wykonane: ${p.count} · ${p.minutes} min</div>
             </div>
             <div class="pct" style=${`color:${colorFor(p.name)}`}>${p.pct}%</div>
           </div>
@@ -751,22 +752,22 @@ export class ChoreManagerPanel extends HaBaseElement {
       if (ok) this._showToast(ok);
       return true;
     } catch (err) {
-      this._showToast(errorMessage(err) || "That didn't work");
+      this._showToast(errorMessage(err) || "Nie udało się");
       return false;
     }
   }
 
   private _renderSettingsSheet(): TemplateResult {
     return html`
-      <div class="sheet-title">Types &amp; rooms</div>
+      <div class="sheet-title">Typy i pomieszczenia</div>
       <div class="sheet-sub">
-        Renaming carries over to every chore and history entry. Anything still in
-        use can't be deleted.
+        Nowa nazwa trafia do wszystkich obowiązków i wpisów historii. Nie można
+        usunąć niczego, co jest w użyciu.
       </div>
-      ${this._renderVocabSection("type", "Chore types", this._state.chore_types)}
-      ${this._renderVocabSection("room", "Rooms", this._state.rooms)}
+      ${this._renderVocabSection("type", "Typy obowiązków", this._state.chore_types)}
+      ${this._renderVocabSection("room", "Pomieszczenia", this._state.rooms)}
       <div class="vocab-close">
-        <button class="linkbtn" @click=${() => (this._sheet = undefined)}>Close</button>
+        <button class="linkbtn" @click=${() => (this._sheet = undefined)}>Zamknij</button>
       </div>
     `;
   }
@@ -780,8 +781,8 @@ export class ChoreManagerPanel extends HaBaseElement {
       ${this._label(heading)}
       <div class="new-vocab">
         <input
-          placeholder=${kind === "type" ? "New type…" : "New room…"}
-          aria-label=${`New ${kind} name`}
+          placeholder=${kind === "type" ? "Nowy typ…" : "Nowe pomieszczenie…"}
+          aria-label=${kind === "type" ? "Nazwa nowego typu" : "Nazwa nowego pomieszczenia"}
           .value=${this._newVocab[kind]}
           @input=${(e: Event) =>
             (this._newVocab = {
@@ -795,11 +796,11 @@ export class ChoreManagerPanel extends HaBaseElement {
           ?disabled=${!this._newVocab[kind].trim()}
           @click=${() => this._addVocab(kind)}
         >
-          Add
+          Dodaj
         </button>
       </div>
       ${entries.length === 0
-        ? html`<p class="empty">Nothing here yet.</p>`
+        ? html`<p class="empty">Jeszcze nic tu nie ma.</p>`
         : entries.map((entry) => this._renderVocabRow(kind, entry))}
     `;
   }
@@ -813,7 +814,7 @@ export class ChoreManagerPanel extends HaBaseElement {
       return html`
         <div class="vocab-row editing">
           <input
-            aria-label="Name"
+            aria-label="Nazwa"
             .value=${this._editingVocab!.draft}
             @input=${(e: Event) =>
               (this._editingVocab = {
@@ -829,29 +830,29 @@ export class ChoreManagerPanel extends HaBaseElement {
               (c) => html`<button
                 class="swatch ${color.toLowerCase() === c.toLowerCase() ? "on" : ""}"
                 style=${`background:${c}`}
-                aria-label=${`Use color ${c}`}
+                aria-label=${`Kolor ${c}`}
                 @click=${() => this._setVocabColor(kind, entry.name, c)}
               ></button>`,
             )}
             <button
               class="swatch auto ${!entry.color ? "on" : ""}"
-              title="Automatic color"
-              aria-label="Automatic color"
+              title="Kolor automatyczny"
+              aria-label="Kolor automatyczny"
               @click=${() => this._setVocabColor(kind, entry.name, "")}
             >
               A
             </button>
           </div>
           <button class="linkbtn" @click=${() => this._commitVocabRename(kind, entry.name)}>
-            Done
+            Gotowe
           </button>
         </div>
       `;
     }
 
     const usageLabel = entry.usage
-      ? `${entry.usage} chore${entry.usage === 1 ? "" : "s"}`
-      : "unused";
+      ? `${entry.usage} ${plural(entry.usage, "obowiązek", "obowiązki", "obowiązków")}`
+      : "nieużywane";
 
     return html`
       <div class="vocab-row">
@@ -861,16 +862,16 @@ export class ChoreManagerPanel extends HaBaseElement {
         <span class="vocab-usage">${usageLabel}</span>
         <button
           class="iconbtn"
-          title="Rename or recolor"
-          aria-label=${`Edit ${entry.name}`}
+          title="Zmień nazwę lub kolor"
+          aria-label=${`Edytuj ${entry.name}`}
           @click=${() => (this._editingVocab = { kind, name: entry.name, draft: entry.name })}
         >
           ${this._icon(ICON_PENCIL, 2)}
         </button>
         <button
           class="iconbtn"
-          title=${entry.usage ? "In use — reassign it first" : "Delete"}
-          aria-label=${`Delete ${entry.name}`}
+          title=${entry.usage ? "W użyciu — najpierw zmień to w obowiązkach" : "Usuń"}
+          aria-label=${`Usuń ${entry.name}`}
           ?disabled=${!!entry.usage}
           @click=${() => this._deleteVocab(kind, entry.name)}
         >
@@ -883,7 +884,7 @@ export class ChoreManagerPanel extends HaBaseElement {
   private async _addVocab(kind: VocabKind): Promise<void> {
     const name = this._newVocab[kind].trim();
     if (!name) return;
-    if (await this._vocabOp(this._call("add_vocab", { kind, name }), `Added “${name}”`)) {
+    if (await this._vocabOp(this._call("add_vocab", { kind, name }), `Dodano „${name}”`)) {
       this._newVocab = { ...this._newVocab, [kind]: "" };
     }
   }
@@ -904,7 +905,7 @@ export class ChoreManagerPanel extends HaBaseElement {
   }
 
   private async _deleteVocab(kind: VocabKind, name: string): Promise<void> {
-    await this._vocabOp(this._call("delete_vocab", { kind, name }), `Deleted “${name}”`);
+    await this._vocabOp(this._call("delete_vocab", { kind, name }), `Usunięto „${name}”`);
   }
 
   // ---- Sheets -------------------------------------------------------------
@@ -934,7 +935,7 @@ export class ChoreManagerPanel extends HaBaseElement {
     const all = this._people();
     if (!all.length)
       return html`<p class="empty">
-        No people in Home Assistant yet — completions won't be attributed.
+        W Home Assistant nie ma jeszcze osób — wykonania nie będą przypisane.
       </p>`;
     return html`
       <div class="person-chips">
@@ -983,18 +984,18 @@ export class ChoreManagerPanel extends HaBaseElement {
     sheet: Extract<Sheet, { kind: "complete" }>,
   ): TemplateResult {
     const chore = choreById(this._state, sheet.choreId);
-    if (!chore) return html`<p class="empty">This chore no longer exists.</p>`;
+    if (!chore) return html`<p class="empty">Ten obowiązek już nie istnieje.</p>`;
 
     return html`
       <div class="sheet-title">${chore.name}</div>
-      <div class="muted sheet-sub">Mark as done</div>
+      <div class="muted sheet-sub">Oznacz jako zrobione</div>
 
-      ${this._label("Who did it")}
+      ${this._label("Kto to zrobił")}
       ${this._personChips(sheet.person, (person) => this._patchSheet({ person }))}
 
       ${chore.steps.length
         ? html`
-            ${this._label("Checklist")}
+            ${this._label("Lista kroków")}
             ${chore.steps.map(
               (text, i) => html`
                 <button
@@ -1013,20 +1014,20 @@ export class ChoreManagerPanel extends HaBaseElement {
           `
         : nothing}
 
-      ${this._label("Notes (optional)")}
+      ${this._label("Notatka (opcjonalnie)")}
       <textarea
-        placeholder="Anything worth noting…"
+        placeholder="Coś wartego zapisania…"
         .value=${sheet.notes}
         @input=${(e: Event) =>
           this._patchSheet({ notes: (e.target as HTMLTextAreaElement).value })}
       ></textarea>
 
-      ${this._label("Duration")}
+      ${this._label("Czas trwania")}
       ${this._stepper(sheet.duration, "min", (duration) =>
         this._patchSheet({ duration }),
       )}
 
-      <button class="primary" @click=${this._saveComplete}>Mark done</button>
+      <button class="primary" @click=${this._saveComplete}>Zrobione</button>
     `;
   }
 
@@ -1034,25 +1035,25 @@ export class ChoreManagerPanel extends HaBaseElement {
     sheet: Extract<Sheet, { kind: "adhoc" }>,
   ): TemplateResult {
     return html`
-      <div class="sheet-title">Log a one-time job</div>
+      <div class="sheet-title">Zapisz jednorazową pracę</div>
       <input
-        placeholder="What did you do?"
+        placeholder="Co zostało zrobione?"
         .value=${sheet.name}
         @input=${(e: Event) =>
           this._patchSheet({ name: (e.target as HTMLInputElement).value })}
       />
 
-      ${this._label("Room")}
+      ${this._label("Pomieszczenie")}
       <div class="chips">
         ${this._rooms().map((r) =>
           this._chip(r, sheet.room === r, () => this._patchSheet({ room: r })),
         )}
       </div>
 
-      ${this._label("Who did it")}
+      ${this._label("Kto to zrobił")}
       ${this._personChips(sheet.person, (person) => this._patchSheet({ person }))}
 
-      ${this._label("Duration")}
+      ${this._label("Czas trwania")}
       ${this._stepper(sheet.duration, "min", (duration) =>
         this._patchSheet({ duration }),
       )}
@@ -1062,7 +1063,7 @@ export class ChoreManagerPanel extends HaBaseElement {
         ?disabled=${!sheet.name.trim()}
         @click=${this._saveAdhoc}
       >
-        Log it
+        Zapisz
       </button>
     `;
   }
@@ -1071,22 +1072,22 @@ export class ChoreManagerPanel extends HaBaseElement {
     sheet: Extract<Sheet, { kind: "add" }>,
   ): TemplateResult {
     return html`
-      <div class="sheet-title">Add a chore</div>
+      <div class="sheet-title">Dodaj obowiązek</div>
       <input
-        placeholder="Chore name…"
+        placeholder="Nazwa obowiązku…"
         .value=${sheet.name}
         @input=${(e: Event) =>
           this._patchSheet({ name: (e.target as HTMLInputElement).value })}
       />
 
-      ${this._label("Room")}
+      ${this._label("Pomieszczenie")}
       <div class="chips">
         ${this._rooms().map((r) =>
           this._chip(r, sheet.room === r, () => this._patchSheet({ room: r })),
         )}
       </div>
 
-      ${this._label("Type")}
+      ${this._label("Typ")}
       <div class="chips">
         ${this._types().map((t) =>
           this._chip(t, sheet.type === t, () => this._patchSheet({ type: t })),
@@ -1095,7 +1096,7 @@ export class ChoreManagerPanel extends HaBaseElement {
 
       <div class="two-up">
         <div>
-          ${this._label("Every (days)")}
+          ${this._label("Co ile dni")}
           ${this._stepper(
             sheet.interval,
             "",
@@ -1105,17 +1106,17 @@ export class ChoreManagerPanel extends HaBaseElement {
           )}
         </div>
         <div>
-          ${this._label("Est. minutes")}
+          ${this._label("Szacowane minuty")}
           ${this._stepper(sheet.est, "", (est) => this._patchSheet({ est }), 5, 5)}
         </div>
       </div>
 
-      ${this._label("Checklist (optional)")}
+      ${this._label("Lista kroków (opcjonalnie)")}
       ${sheet.steps.map(
         (text, i) => html`
           <div class="step-edit">
             <input
-              placeholder="Step…"
+              placeholder="Krok…"
               .value=${text}
               @input=${(e: Event) => {
                 const steps = [...sheet.steps];
@@ -1125,7 +1126,7 @@ export class ChoreManagerPanel extends HaBaseElement {
             />
             <button
               class="step-remove"
-              title="Remove step"
+              title="Usuń krok"
               @click=${() =>
                 this._patchSheet({ steps: sheet.steps.filter((_, j) => j !== i) })}
             >
@@ -1138,7 +1139,7 @@ export class ChoreManagerPanel extends HaBaseElement {
         class="link"
         @click=${() => this._patchSheet({ steps: [...sheet.steps, ""] })}
       >
-        + Add step
+        + Dodaj krok
       </button>
 
       <button
@@ -1146,7 +1147,7 @@ export class ChoreManagerPanel extends HaBaseElement {
         ?disabled=${!sheet.name.trim()}
         @click=${this._saveChore}
       >
-        Add chore
+        Dodaj obowiązek
       </button>
     `;
   }

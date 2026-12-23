@@ -105,7 +105,7 @@ export function choreById(state: ChoreState, id: string): Chore | undefined {
 export function choreName(state: ChoreState, entry: LogEntry): string {
   if (entry.ad_hoc_name) return entry.ad_hoc_name;
   const c = choreById(state, entry.chore_id);
-  return c ? c.name : "(deleted chore)";
+  return c ? c.name : "(usunięty obowiązek)";
 }
 
 /**
@@ -134,7 +134,7 @@ export function people(state: ChoreState): string[] {
 export function formatDate(iso: string): string {
   if (!iso) return "";
   const d = new Date(iso);
-  return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString();
+  return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString("pl");
 }
 
 /** Whole days between `iso` and now, floored at 0. */
@@ -147,9 +147,9 @@ export function daysAgo(iso: string): number {
 
 export function relativeDay(iso: string): string {
   const n = daysAgo(iso);
-  if (n === 0) return "Today";
-  if (n === 1) return "Yesterday";
-  if (n < 30) return `${n} days ago`;
+  if (n === 0) return "Dziś";
+  if (n === 1) return "Wczoraj";
+  if (n < 30) return `${n} dni temu`;
   return formatDate(iso);
 }
 
@@ -160,7 +160,7 @@ export function relativeDay(iso: string): string {
  * The section header conveys the grace-aware status; this conveys the days.
  */
 export function statusLabel(s: Suggestion): string {
-  return s.due_in_days === 0 ? "Due today" : `${-s.due_in_days}d overdue`;
+  return s.due_in_days === 0 ? "Na dziś" : `${dni(-s.due_in_days)} po terminie`;
 }
 
 // ---- stats ----------------------------------------------------------------
@@ -247,9 +247,9 @@ export function historyGroups(
     const title = choreName(state, l);
     const key =
       pivot === "room"
-        ? l.room || "No room"
+        ? l.room || "Bez pomieszczenia"
         : pivot === "person"
-          ? l.done_by || "Unattributed"
+          ? l.done_by || "Nieprzypisane"
           : l.chore_id || l.ad_hoc_name;
 
     // Don't repeat the pivot inside the rows it already groups by.
@@ -279,3 +279,13 @@ export function historyGroups(
   );
   return out;
 }
+
+/** Polish plural: 1 obowiązek, 2–4 obowiązki, 5+ obowiązków (12–14 too). */
+export function plural(n: number, one: string, few: string, many: string): string {
+  const d = n % 10;
+  const h = n % 100;
+  return n === 1 ? one : d >= 2 && d <= 4 && (h < 12 || h > 14) ? few : many;
+}
+
+/** "1 dzień", "3 dni". */
+export const dni = (n: number): string => (n === 1 ? "1 dzień" : `${n} dni`);

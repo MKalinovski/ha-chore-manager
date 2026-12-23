@@ -80,30 +80,30 @@ export class ChoreManagerCard extends HaBaseElement implements LovelaceCard {
     return html`
       <ha-card>
         <div class="header">
-          <span>${this._config.title ?? "Chores due today"}</span>
+          <span>${this._config.title ?? "Obowiązki na dziś"}</span>
           <span class="count muted">${all.length}</span>
         </div>
         <div class="card-content">
           ${all.length === 0
-            ? html`<p class="muted empty">Nothing due. Nice work.</p>`
+            ? html`<p class="muted empty">Nic nie czeka. Dobra robota.</p>`
             : shown.map(
                 (s) => html`
                   <div class="row">
                     <span class="name">
                       <span class="text">${s.name}</span>
                       ${s.status === "overdue"
-                        ? html`<span class="od">${-s.due_in_days}d</span>`
+                        ? html`<span class="od">${-s.due_in_days} d</span>`
                         : nothing}
                     </span>
                     <button class="done" @click=${() => this._complete(s.chore_id)}>
-                      Done
+                      Zrobione
                     </button>
                   </div>
                 `,
               )}
           ${all.length > shown.length
             ? html`<div class="more muted">
-                +${all.length - shown.length} more
+                +${all.length - shown.length} więcej
               </div>`
             : nothing}
         </div>

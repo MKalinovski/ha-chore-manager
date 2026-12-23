@@ -49,7 +49,7 @@ class _ChoreCountSensor(SensorEntity):
 
 class ChoresDueTodaySensor(_ChoreCountSensor):
     # -> sensor.chore_manager_due_today
-    _attr_name = "Chore manager due today"
+    _attr_name = "Obowiązki na dziś"
     _attr_icon = "mdi:broom"
 
     def __init__(self, manager: ChoreManager) -> None:
@@ -64,7 +64,7 @@ class ChoresDueTodaySensor(_ChoreCountSensor):
 
 class ChoresOverdueSensor(_ChoreCountSensor):
     # -> sensor.chore_manager_overdue
-    _attr_name = "Chore manager overdue"
+    _attr_name = "Obowiązki zaległe"
     _attr_icon = "mdi:alert-circle-outline"
 
     def __init__(self, manager: ChoreManager) -> None:

@@ -2,7 +2,7 @@ DOMAIN = "chore_manager"
 
 # Frontend wiring. Keep these in sync with frontend/src/const.ts and build.mjs.
 PANEL_URL_PATH = "chore-manager"  # sidebar route -> /chore-manager
-PANEL_TITLE = "Chores"
+PANEL_TITLE = "Obowiązki"
 PANEL_ICON = "mdi:broom"
 PANEL_ELEMENT = "chore-manager-panel"  # matches the custom element name
 
@@ -44,9 +44,9 @@ VOCAB_KINDS: dict[str, str] = {VOCAB_TYPE: "chore_types", VOCAB_ROOM: "rooms"}
 # Seeded into the chore-type vocabulary the first time the store loads. Rooms
 # are seeded from whatever the existing chores and history already use.
 DEFAULT_CHORE_TYPES: tuple[str, ...] = (
-    "cleaning",
-    "maintenance",
-    "plants",
-    "pets",
-    "admin",
+    "sprzątanie",
+    "konserwacja",
+    "rośliny",
+    "zwierzęta",
+    "sprawy urzędowe",
 )

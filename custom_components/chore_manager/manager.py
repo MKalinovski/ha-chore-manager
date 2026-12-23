@@ -153,9 +153,9 @@ class ChoreManager:
     def add_vocab(self, kind: str, name: str, color: str = "") -> None:
         clean = str(name).strip()
         if not clean:
-            raise ValueError(f"{kind} name is required")
+            raise ValueError("podaj nazwę")
         if any(_norm(t.name) == _norm(clean) for t in self._vocab(kind)):
-            raise ValueError(f"{kind} already exists: {clean!r}")
+            raise ValueError(f"taka nazwa już istnieje: {clean!r}")
         self._vocab(kind).append(Tag(name=clean, color=str(color).strip()))
         self._save_and_notify()
 
@@ -176,11 +176,11 @@ class ChoreManager:
         if new_name is not None:
             clean = str(new_name).strip()
             if not clean:
-                raise ValueError(f"{kind} name is required")
+                raise ValueError("podaj nazwę")
             if _norm(clean) != _norm(tag.name) and any(
                 _norm(t.name) == _norm(clean) for t in self._vocab(kind)
             ):
-                raise ValueError(f"{kind} already exists: {clean!r}")
+                raise ValueError(f"taka nazwa już istnieje: {clean!r}")
             old = _norm(tag.name)
             tag.name = clean
             # The string on a chore/log *is* the reference, so carry it over.
@@ -203,9 +203,8 @@ class ChoreManager:
         tag = self._find_vocab(kind, name)
         used = self.vocab_usage(kind, tag.name)
         if used:
-            noun = "chore" if used == 1 else "chores"
             raise ValueError(
-                f"{tag.name!r} is used by {used} active {noun} — reassign them first"
+                f"{tag.name!r} jest używane w obowiązkach ({used}) — najpierw je zmień"
             )
         setattr(
             self.data,
@@ -327,7 +326,7 @@ class ChoreManager:
     ) -> str:
         name = name.strip()
         if not name:
-            raise ValueError("chore name is required")
+            raise ValueError("podaj nazwę obowiązku")
         self._validate_schedule(schedule_kind, interval_days, grace_days)
         chore = Chore(
             id=random_uuid_hex(),
@@ -363,7 +362,7 @@ class ChoreManager:
             k: v for k, v in fields.items() if k in allowed and v is not None
         }
         if "name" in updates and not str(updates["name"]).strip():
-            raise ValueError("chore name is required")
+            raise ValueError("podaj nazwę obowiązku")
         self._validate_schedule(
             updates.get("schedule_kind", chore.schedule_kind),
             updates.get("interval_days", chore.interval_days),

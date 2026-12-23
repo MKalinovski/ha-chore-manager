@@ -1,0 +1,120 @@
+{
+  "title": "Obowiązki",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Konfiguracja: Obowiązki",
+        "description": "Dodaje menedżera obowiązków domowych z panelem „Obowiązki” w menu bocznym. Nie trzeba niczego konfigurować."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Obowiązki są już skonfigurowane."
+    }
+  },
+  "services": {
+    "complete": {
+      "name": "Wykonaj obowiązek",
+      "description": "Oznacza obowiązek z katalogu jako wykonany. Wskaż go przez chore_id albo nazwę (wielkość liter bez znaczenia). Tworzy wpis w historii i przesuwa następny termin. Zwraca id nowego wpisu.",
+      "fields": {
+        "chore_id": {
+          "name": "ID obowiązku",
+          "description": "Id obowiązku. Ma pierwszeństwo przed nazwą."
+        },
+        "name": {
+          "name": "Nazwa",
+          "description": "Nazwa obowiązku (wielkość liter bez znaczenia)."
+        },
+        "done_by": {
+          "name": "Wykonał(a)",
+          "description": "Kto to zrobił (nazwa wyświetlana). Opcjonalne."
+        },
+        "notes": {
+          "name": "Notatki",
+          "description": "Dowolna notatka do wpisu w historii."
+        },
+        "duration_minutes": {
+          "name": "Czas trwania",
+          "description": "Ile to trwało, w minutach. Pomiń albo 0, jeśli nie mierzono."
+        }
+      }
+    },
+    "log_adhoc": {
+      "name": "Zapisz jednorazową pracę",
+      "description": "Zapisuje jednorazową pracę spoza katalogu obowiązków. Zwraca id nowego wpisu.",
+      "fields": {
+        "name": {
+          "name": "Nazwa",
+          "description": "Co zostało zrobione."
+        },
+        "room": {
+          "name": "Pomieszczenie",
+          "description": "Gdzie to było."
+        },
+        "done_by": {
+          "name": "Wykonał(a)",
+          "description": "Kto to zrobił (nazwa wyświetlana). Opcjonalne."
+        },
+        "notes": {
+          "name": "Notatki",
+          "description": "Dowolna notatka do wpisu w historii."
+        },
+        "duration_minutes": {
+          "name": "Czas trwania",
+          "description": "Ile to trwało, w minutach. Pomiń albo 0, jeśli nie mierzono."
+        }
+      }
+    },
+    "snooze": {
+      "name": "Odłóż obowiązek",
+      "description": "Przesuwa następną propozycję obowiązku o podaną liczbę dni (domyślnie 1). Do tego czasu obowiązek nie jest proponowany.",
+      "fields": {
+        "chore_id": {
+          "name": "ID obowiązku",
+          "description": "Id obowiązku."
+        },
+        "days": {
+          "name": "Dni",
+          "description": "O ile dni odłożyć. Domyślnie 1."
+        }
+      }
+    },
+    "add_chore": {
+      "name": "Dodaj obowiązek",
+      "description": "Dodaje powtarzalny obowiązek domowy (zwraca istniejący, jeśli ta nazwa już jest).",
+      "fields": {
+        "name": {
+          "name": "Nazwa",
+          "description": "Co trzeba robić."
+        },
+        "type": {
+          "name": "Rodzaj",
+          "description": "Np. sprzątanie, rośliny."
+        },
+        "room": {
+          "name": "Pokój",
+          "description": "Gdzie."
+        },
+        "schedule_kind": {
+          "name": "Harmonogram",
+          "description": "Co N dni albo ręcznie."
+        },
+        "interval_days": {
+          "name": "Co ile dni",
+          "description": "Odstęp w dniach."
+        },
+        "grace_days": {
+          "name": "Zapas (dni)",
+          "description": "Ile dni po terminie, zanim będzie zaległy."
+        },
+        "est_minutes": {
+          "name": "Szacowany czas (min)",
+          "description": "Ile to trwa."
+        },
+        "steps": {
+          "name": "Kroki",
+          "description": "Lista kroków."
+        }
+      }
+    }
+  }
+}
