@@ -104,3 +104,55 @@ snooze:
           min: 1
           max: 365
           mode: box
+
+add_chore:
+  name: Add chore
+  description: Add a recurring household chore (returns the existing one if the name is already there).
+  fields:
+    name:
+      name: Name
+      required: true
+      example: Odkurzanie salonu
+      selector:
+        text:
+    type:
+      name: Type
+      example: cleaning
+      selector:
+        text:
+    room:
+      name: Room
+      selector:
+        text:
+    schedule_kind:
+      name: Schedule
+      default: every_n_days
+      selector:
+        select:
+          options:
+            - every_n_days
+            - manual
+    interval_days:
+      name: Every N days
+      default: 7
+      selector:
+        number:
+          min: 1
+          max: 3650
+    grace_days:
+      name: Grace days
+      default: 1
+      selector:
+        number:
+          min: 0
+          max: 365
+    est_minutes:
+      name: Estimated minutes
+      selector:
+        number:
+          min: 0
+          max: 1440
+    steps:
+      name: Steps
+      selector:
+        object:

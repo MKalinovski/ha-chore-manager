@@ -17,14 +17,43 @@ from homeassistant.core import (
     SupportsResponse,
     callback,
 )
+from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import config_validation as cv
 
-from .const import DATA_MANAGER, DEFAULT_SNOOZE_DAYS, DOMAIN
+from .const import (
+    DATA_MANAGER,
+    DEFAULT_SNOOZE_DAYS,
+    DOMAIN,
+    SCHEDULE_EVERY_N_DAYS,
+    SCHEDULE_KINDS,
+)
 from .manager import ChoreManager
 
 SERVICE_COMPLETE = "complete"
 SERVICE_LOG_ADHOC = "log_adhoc"
 SERVICE_SNOOZE = "snooze"
+SERVICE_ADD_CHORE = "add_chore"
+
+_ADD_CHORE_SCHEMA = vol.Schema(
+    {
+        vol.Required("name"): cv.string,
+        vol.Optional("type", default=""): cv.string,
+        vol.Optional("room", default=""): cv.string,
+        vol.Optional("schedule_kind", default=SCHEDULE_EVERY_N_DAYS): vol.In(
+            SCHEDULE_KINDS
+        ),
+        vol.Optional("interval_days", default=7): vol.All(
+            vol.Coerce(int), vol.Range(min=1, max=3650)
+        ),
+        vol.Optional("grace_days", default=1): vol.All(
+            vol.Coerce(int), vol.Range(min=0, max=365)
+        ),
+        vol.Optional("est_minutes", default=0): vol.All(
+            vol.Coerce(int), vol.Range(min=0, max=1440)
+        ),
+        vol.Optional("steps"): vol.All(cv.ensure_list, [cv.string]),
+    }
+)
 
 _COMPLETE_SCHEMA = vol.Schema(
     {
@@ -87,6 +116,26 @@ def async_register_services(hass: HomeAssistant) -> None:
         )
         return {"log_id": log_id}
 
+    async def _add_chore(call: ServiceCall) -> ServiceResponse:
+        manager = _manager(hass)
+        # A voice assistant repeating itself must not create twins.
+        if (existing := manager.find_chore_by_name(call.data["name"])) is not None:
+            return {"chore_id": existing.id, "existing": True}
+        try:
+            chore_id = manager.add_chore(
+                call.data["name"],
+                type=call.data["type"],
+                room=call.data["room"],
+                schedule_kind=call.data["schedule_kind"],
+                interval_days=call.data["interval_days"],
+                grace_days=call.data["grace_days"],
+                steps=call.data.get("steps"),
+                est_minutes=call.data["est_minutes"],
+            )
+        except ValueError as err:
+            raise ServiceValidationError(str(err)) from err
+        return {"chore_id": chore_id, "existing": False}
+
     async def _snooze(call: ServiceCall) -> None:
         _manager(hass).snooze(
             call.data["chore_id"], call.data.get("days", DEFAULT_SNOOZE_DAYS)
@@ -108,6 +157,13 @@ def async_register_services(hass: HomeAssistant) -> None:
     )
     hass.services.async_register(
         DOMAIN,
+        SERVICE_ADD_CHORE,
+        _add_chore,
+        schema=_ADD_CHORE_SCHEMA,
+        supports_response=SupportsResponse.OPTIONAL,
+    )
+    hass.services.async_register(
+        DOMAIN,
         SERVICE_SNOOZE,
         _snooze,
         schema=_SNOOZE_SCHEMA,
@@ -119,3 +175,4 @@ def async_unregister_services(hass: HomeAssistant) -> None:
     hass.services.async_remove(DOMAIN, SERVICE_COMPLETE)
     hass.services.async_remove(DOMAIN, SERVICE_LOG_ADHOC)
     hass.services.async_remove(DOMAIN, SERVICE_SNOOZE)
+    hass.services.async_remove(DOMAIN, SERVICE_ADD_CHORE)

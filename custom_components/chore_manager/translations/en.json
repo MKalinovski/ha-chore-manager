@@ -9,5 +9,45 @@
     "abort": {
       "single_instance_allowed": "Chores Assistant is already set up."
     }
+  },
+  "services": {
+    "add_chore": {
+      "name": "Add chore",
+      "description": "Add a recurring household chore (returns the existing one if the name is already there).",
+      "fields": {
+        "name": {
+          "name": "Name",
+          "description": "What needs doing."
+        },
+        "type": {
+          "name": "Type",
+          "description": "E.g. cleaning, plants."
+        },
+        "room": {
+          "name": "Room",
+          "description": "Where."
+        },
+        "schedule_kind": {
+          "name": "Schedule",
+          "description": "Every N days or manual."
+        },
+        "interval_days": {
+          "name": "Every N days",
+          "description": "Interval in days."
+        },
+        "grace_days": {
+          "name": "Grace days",
+          "description": "Days past due before overdue."
+        },
+        "est_minutes": {
+          "name": "Estimated minutes",
+          "description": "How long it takes."
+        },
+        "steps": {
+          "name": "Steps",
+          "description": "List of steps."
+        }
+      }
+    }
   }
 }
